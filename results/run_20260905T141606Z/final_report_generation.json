@@ -1,0 +1,20 @@
+{
+  "command": [
+    "<local-install>/python.exe",
+    "<original-layout>/experiments/generate_final_report.py",
+    "--run-dir",
+    "<original-layout>/experiments/results/run_20260905T141606Z"
+  ],
+  "source_artifacts": [
+    "run_manifest.json",
+    "codebase_inventory.json",
+    "core_summary.json",
+    "control_safety_summary.json",
+    "statistical_summary.csv",
+    "offload_trials.csv",
+    "stress_trials.csv",
+    "neuro_pid_trials.csv",
+    "static_findings.csv"
+  ],
+  "status": "complete"
+}

@@ -15,4 +15,4 @@ This directory holds the research software. Read the [complete source and archit
 
 ## Reproducibility
 
-The [experiment README](experiments/README.md) distinguishes direct source execution from synthetic/emulated tests and experiments requiring actual devices, network or model dependencies. Do not interpret host emulation as physical GPU or navigation measurements. Use the immutable commit SHA referenced in the thesis for reproducibility.
+Use the [build and reproduction guide](../docs/BUILD_AND_REPRODUCE.md) for the pinned PlatformIO build, ROS workspace setup and original-layout host bundle. The [experiment README](experiments/README.md) identifies the curated checkout runner. The [historical results](../results/README.md) document the exact cited host run and its scope.

@@ -1,0 +1,10 @@
+benchmark,trial,operations,elapsed_ms,ns_per_operation,throughput_hz,payload_mbps,evidence_class
+telemetry_parser,1,5000,317.052,63410.4,15770.28373894503,10.09298159292482,A_direct_software_execution
+differential_kinematics,1,50000,29.0633,581.266,1720382.7507543878,,A_direct_software_execution
+lidar_accumulator,1,50000,108.4602,2169.204,460998.59672027157,,A_direct_software_execution
+telemetry_parser,2,5000,314.9805,62996.1,15873.998549116533,10.159359071434581,A_direct_software_execution
+differential_kinematics,2,50000,28.8381,576.762,1733817.4151556448,,A_direct_software_execution
+lidar_accumulator,2,50000,108.9014,2178.028,459130.92026365135,,A_direct_software_execution
+telemetry_parser,3,5000,316.2169,63243.38,15811.931620352992,10.119636237025915,A_direct_software_execution
+differential_kinematics,3,50000,29.4716,589.432,1696548.5416468736,,A_direct_software_execution
+lidar_accumulator,3,50000,110.0709,2201.418,454252.6680530458,,A_direct_software_execution

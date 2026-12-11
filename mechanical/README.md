@@ -15,4 +15,6 @@ The fan/airflow guide has an **unknown count of individual panels** in its inter
 
 ## Design records and use
 
+Use the [appendix index](../docs/APPENDIX_MECHANICAL_INDEX.md) at the verified thesis source revision.
+
 Each part group contains its available editable SolidWorks sources (`.SLDPRT`), print mesh exports (`.STL`), and/or reference drawings (`.pdf`). The two 3 mm MDF chassis decks are separate pieces (one each). The fan duct is one interlocking MDF assembly whose number of individual panels is not specified. Confirm fits and SolidWorks references before fabrication.

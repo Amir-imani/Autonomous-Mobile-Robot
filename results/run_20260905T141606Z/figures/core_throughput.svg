@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="540" viewBox="0 0 900 540">
+<rect width="100%" height="100%" fill="white"/>
+<text x="450.0" y="28" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">Production core-logic throughput</text>
+<text x="450.0" y="48" text-anchor="middle" font-family="Arial" font-size="12" fill="#555">Category A execution on development laptop; not Pi 5/RP2040 timing</text>
+<line x1="90" y1="455.00" x2="870" y2="455.00" stroke="#ddd"/>
+<text x="80" y="459.00" text-anchor="end" font-family="Arial" font-size="11">0.00</text>
+<line x1="90" y1="376.00" x2="870" y2="376.00" stroke="#ddd"/>
+<text x="80" y="380.00" text-anchor="end" font-family="Arial" font-size="11">394890.73</text>
+<line x1="90" y1="297.00" x2="870" y2="297.00" stroke="#ddd"/>
+<text x="80" y="301.00" text-anchor="end" font-family="Arial" font-size="11">789781.47</text>
+<line x1="90" y1="218.00" x2="870" y2="218.00" stroke="#ddd"/>
+<text x="80" y="222.00" text-anchor="end" font-family="Arial" font-size="11">1184672.20</text>
+<line x1="90" y1="139.00" x2="870" y2="139.00" stroke="#ddd"/>
+<text x="80" y="143.00" text-anchor="end" font-family="Arial" font-size="11">1579562.94</text>
+<line x1="90" y1="60.00" x2="870" y2="60.00" stroke="#ddd"/>
+<text x="80" y="64.00" text-anchor="end" font-family="Arial" font-size="11">1974453.67</text>
+<line x1="90" y1="60" x2="90" y2="455" stroke="#222"/>
+<line x1="90" y1="455" x2="870" y2="455" stroke="#222"/>
+<text transform="translate(20 257.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="13">Operations per second</text>
+<text x="480.0" y="522" text-anchor="middle" font-family="Arial" font-size="13">Scenario</text>
+<rect x="144.60" y="111.52" width="150.80" height="343.48" fill="#1769aa"/>
+<text x="220.00" y="104.52" text-anchor="middle" font-family="Arial" font-size="11">1716916.236</text>
+<text x="220.00" y="473" text-anchor="middle" font-family="Arial" font-size="10">differential kinematics</text>
+<rect x="404.60" y="363.35" width="150.80" height="91.65" fill="#ef6c00"/>
+<text x="480.00" y="356.35" text-anchor="middle" font-family="Arial" font-size="11">458127.395</text>
+<text x="480.00" y="473" text-anchor="middle" font-family="Arial" font-size="10">lidar accumulator</text>
+<rect x="664.60" y="451.84" width="150.80" height="3.16" fill="#2e7d32"/>
+<text x="740.00" y="444.84" text-anchor="middle" font-family="Arial" font-size="11">15818.738</text>
+<text x="740.00" y="473" text-anchor="middle" font-family="Arial" font-size="10">telemetry parser</text>
+</svg>

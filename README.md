@@ -2,7 +2,7 @@
 
 Thesis project: **Design and Construction of a Mobile Robot with Intelligent Path Planning in Dynamic Environments**.
 
-This repository contains the code, electronic design sources, and mechanical models for a differential-drive mobile robot. The software separates time-sensitive low-level control (RP2040), on-board ROS 2 integration (Raspberry Pi 5), and remote vision inference (external compute).
+This repository contains the code, electronic design sources, and mechanical models for a differential-drive mobile robot. The software separates time-sensitive low-level control (RP2040), on-board ROS 2 integration (Raspberry Pi 5), and a CUDA-capable external-compute vision architecture.
 
 ## Start here
 
@@ -12,6 +12,8 @@ This repository contains the code, electronic design sources, and mechanical mod
 - **[Appendix C mechanical design index](docs/APPENDIX_MECHANICAL_INDEX.md)** — SolidWorks parts, drawings, manufacture quantities and materials.
 - **[Code overview](code/README.md)** — package entry points.
 - **[Experimental methodology](code/experiments/README.md)** — reproducible source checks, host emulations and hardware prerequisites.
+- **[Build and reproduction guide](docs/BUILD_AND_REPRODUCE.md)** — pinned firmware build and clean-workspace instructions.
+- **[Historical host evidence](results/README.md)** — run data and provenance.
 
 ## Repository layout
 
@@ -22,14 +24,18 @@ code/
   experiments/         Source checks, host benchmarks, controlled emulation and analysis
 hardware/              KiCad schematics, PCBs and manufacturing outputs
 mechanical/            CAD and exported mechanical drawings
-results/               Thesis results directory
+results/               Historical host results and publication manifest
 docs/                  Appendix index and architecture guide
 ```
 
 ## Implementation scope and evidence
 
-The repository contains closed-loop wheel-control firmware, sensor interfaces, a Pico ↔ Pi binary bridge, wheel odometry, LiDAR sample aggregation, robot description, compressed-image publication, a GPU-capable inference node, and experiment tooling. It does **not** bundle a complete evaluated Nav2/SLAM deployment, a trained ONNX model, or verified physical GPU performance results. Host emulations and software tests must be reported separately from physical measurements.
+The robot was built, and motor control was tested physically during development. The thesis documents initial mapping work and an RViz capture. These records do not establish comprehensive SLAM validation. Autonomous route planning did not reach execution on the robot.
 
-## Stable thesis citations
+The source includes wheel control, a Pico–Pi bridge, wheel odometry, LiDAR aggregation, compressed-image publication and a GPU-capable inference node. Chapter 7 reports host software tests and emulation. It includes no measured physical GPU inference or physical safety performance. The trained ONNX runtime input is external.
 
-For final thesis citations, prefer a full commit-SHA URL (a fixed snapshot) instead of a moving `main` link. A release tag is optional and should only be cited after it actually exists. The repository is private; reviewers need authorized GitHub access.
+## Thesis source snapshots
+
+[thesis-v1.0.0](https://github.com/Amir-imani/Autonomous-Mobile-Robot/tree/b998a1307af72fd7e158818a2cbd54250ba0901f) is the historical public pin. The restoration candidate for thesis-v1.0.1 restores archived source and provides the matching Chapter 7 [historical evidence](results/README.md). Cite the reviewed commit SHA and its matching public tag once available.
+
+The ROS package metadata retains author attribution and uses an email placeholder. Maintenance questions can go to the project's [GitHub issues](https://github.com/Amir-imani/Autonomous-Mobile-Robot/issues).

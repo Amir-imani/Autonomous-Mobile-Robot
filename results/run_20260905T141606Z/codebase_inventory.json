@@ -1,0 +1,182 @@
+{
+  "artifacts": {
+    "containers": [],
+    "datasets": [],
+    "rosbags": [],
+    "videos": [],
+    "vision_models": []
+  },
+  "environment": {
+    "captured_utc": "2026-09-05T14:16:07Z",
+    "hostname": "[redacted host name]",
+    "logical_cpu_count": 16,
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.11 | packaged by Anaconda, Inc. | (main, Dec 10 2025, 21:21:58) [MSC v.1929 64 bit (AMD64)]",
+    "schema_version": "1.0",
+    "timer": "time.perf_counter_ns (monotonic high-resolution)"
+  },
+  "extension_counts": {
+    ".cfg": 1,
+    ".code-workspace": 1,
+    ".cpp": 15,
+    ".h": 13,
+    ".hpp": 1,
+    ".ini": 1,
+    ".json": 3,
+    ".md": 4,
+    ".msg": 2,
+    ".pdf": 1,
+    ".ps1": 1,
+    ".py": 27,
+    ".rviz": 1,
+    ".sh": 2,
+    ".txt": 6,
+    ".webp": 1,
+    ".xacro": 6,
+    ".xml": 6,
+    ".yaml": 4,
+    "[no extension]": 5
+  },
+  "negative_findings": [
+    "No Nav2 package/configuration found.",
+    "No SLAM Toolbox or Cartographer package/configuration found.",
+    "No Gazebo, Webots, or dynamics simulator integration found.",
+    "No rosbag, camera video, AI model, or labeled dataset found.",
+    "No Docker/container definition found.",
+    "No services or actions were found in the project nodes."
+  ],
+  "packages": [
+    {
+      "build_type": "ament_cmake",
+      "package": "amr_description",
+      "path": "pi 5\\amr_description"
+    },
+    {
+      "build_type": "ament_cmake",
+      "package": "distributed_vision_msgs",
+      "path": "pi 5\\distributed_vision_msgs"
+    },
+    {
+      "build_type": "ament_cmake",
+      "package": "gpu_vision_inference",
+      "path": "pi 5\\gpu_vision_inference"
+    },
+    {
+      "build_type": "ament_cmake",
+      "package": "pi_camera_publisher",
+      "path": "pi 5\\pi_camera_publisher"
+    },
+    {
+      "build_type": "ament_python",
+      "package": "pico_serial_bridge",
+      "path": "pi 5\\ROS2"
+    },
+    {
+      "build_type": "ament_cmake",
+      "package": "vision_testbench",
+      "path": "pi 5\\vision_testbench"
+    }
+  ],
+  "python_syntax": {
+    "checked": 27,
+    "failed": 0,
+    "passed": 27
+  },
+  "ros_package_count": 6,
+  "scope": "<original-layout>",
+  "static_findings": [
+    {
+      "evidence": "firmware getDistanceMM()/lidar_distance_mm; launch scale 0.01 m/unit",
+      "id": "LIDAR_UNIT_SCALE",
+      "impact": "Distances are converted 10x too large; common returns exceed range_max and become +inf.",
+      "recommendation": "Validate the sensor protocol, then set scale to 0.001 m/mm and replay a known-distance trace.",
+      "severity": "high"
+    },
+    {
+      "evidence": "Pi bridge holds the last /cmd_vel for 2.0 s while refreshing Pico commands at 50 Hz.",
+      "id": "UPSTREAM_COMMAND_HOLD",
+      "impact": "Pico's 100 ms UART freshness watchdog cannot detect a stale upstream /cmd_vel during that hold.",
+      "recommendation": "Set and validate an application-level stop deadline appropriate to robot speed; test end-to-end on stands.",
+      "severity": "high"
+    },
+    {
+      "evidence": "Odometry dt is based on ROS callback receipt time and does not subscribe to Pico timestamp_ms.",
+      "id": "ODOM_RECEIPT_TIMESTAMP",
+      "impact": "Serial/ROS scheduling jitter enters wheel integration timing.",
+      "recommendation": "Propagate acquisition timestamps in a typed message and handle clock alignment/wraparound.",
+      "severity": "medium"
+    },
+    {
+      "evidence": "No odometry pose/twist covariance assignments were found.",
+      "id": "ODOM_ZERO_COVARIANCE",
+      "impact": "Default all-zero covariance overstates certainty to downstream fusion/localization.",
+      "recommendation": "Calibrate and publish nonzero covariance; do not invent values without ground truth.",
+      "severity": "medium"
+    },
+    {
+      "evidence": "deployed output scales=[('0', '8.0'), ('1', '2.0'), ('2', '0.2')]; advanced trainer contains 10/2/0.5 scaling",
+      "id": "NEURO_PID_TRAIN_DEPLOY_MISMATCH",
+      "impact": "Training objective and deployed gain ranges are not demonstrably equivalent.",
+      "recommendation": "Create one versioned model export with parity tests and fixed seeds before retraining claims.",
+      "severity": "high"
+    },
+    {
+      "evidence": "advanced trainer filters d_error with last_error, whereas firmware filters with prior filtered_derivative.",
+      "id": "TRAINER_DERIVATIVE_FILTER_STATE",
+      "impact": "The claimed firmware-equivalent training dynamics are different.",
+      "recommendation": "Track prior filtered derivative separately and add trace-parity regression tests.",
+      "severity": "medium"
+    }
+  ],
+  "tools": [
+    {
+      "available": true,
+      "path": "<local-install>/python.EXE",
+      "tool": "python",
+      "version": "Python 3.13.11"
+    },
+    {
+      "available": false,
+      "path": "",
+      "tool": "ros2",
+      "version": ""
+    },
+    {
+      "available": false,
+      "path": "",
+      "tool": "colcon",
+      "version": ""
+    },
+    {
+      "available": false,
+      "path": "",
+      "tool": "pio",
+      "version": ""
+    },
+    {
+      "available": true,
+      "path": "<local-install>/g++.EXE",
+      "tool": "g++",
+      "version": "g++.EXE (Rev8, Built by MSYS2 project) 15.2.0"
+    },
+    {
+      "available": false,
+      "path": "",
+      "tool": "cmake",
+      "version": ""
+    },
+    {
+      "available": false,
+      "path": "",
+      "tool": "docker",
+      "version": ""
+    },
+    {
+      "available": true,
+      "path": "<local-install>/nvidia-smi.EXE",
+      "tool": "nvidia-smi",
+      "version": "NVIDIA GeForce RTX 4060 Laptop GPU, 572.83, 8188 MiB"
+    }
+  ],
+  "visible_file_count": 101
+}

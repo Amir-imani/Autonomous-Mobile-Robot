@@ -28,4 +28,6 @@ This repository index accompanies the Persian thesis Appendix B. The editable Ki
 
 ## How to inspect
 
-Open each `.kicad_pro` in a compatible KiCad version to navigate its schematic and PCB. Inspect the board-specific README for available exported images and fabrication files. When citing in a thesis, use the **fixed commit SHA** corresponding to the submitted source snapshot, not a moving branch ref. Because this repository is private, reviewers need authorized access.
+The five KiCad triplets and the Pico carrier and Pi 5 protection fabrication sets are preserved. Verify the as-built revision separately.
+
+Open each `.kicad_pro` in a compatible KiCad version to navigate its schematic and PCB. Inspect the board-specific README for available exported images and fabrication files. When citing in a thesis, use the **fixed commit SHA** corresponding to the submitted source snapshot, not a moving branch ref. The existing thesis snapshot is publicly accessible.

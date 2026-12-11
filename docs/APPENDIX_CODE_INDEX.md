@@ -44,8 +44,10 @@ This short index supplements the thesis appendix. For descriptions of **all** ma
 
 ## A.4 Experiments
 
-The main entry point is [`run_all.py`](../code/experiments/run_all.py), with analysis in [`analyze_results.py`](../code/experiments/analyze_results.py). Source-level checks, host Neuro-PID benchmarks, offload emulation, stress tests and ROS 2 probes are documented in the [experiment methodology](../code/experiments/README.md).
+The curated checkout entry point is [`run_all.py`](../code/experiments/run_all.py), with analysis in [`analyze_results.py`](../code/experiments/analyze_results.py). Source-level checks, host Neuro-PID benchmarks, offload emulation, stress tests and ROS 2 probes are documented in the [experiment methodology](../code/experiments/README.md).
 
 ## Citation policy
 
-The thesis should link to a **specific commit SHA** so the source snapshot does not move. No Git tag should be cited unless verified. The repository is private and requires authorized access.
+This candidate restores three cut files and aligns the two runtime node files to their authentic archived implementations. The [historical evidence](../results/README.md) and [reproduction guide](BUILD_AND_REPRODUCE.md) distinguish the cited suite from the checkout tools.
+
+The thesis should link to a **specific commit SHA** so the source snapshot does not move. No Git tag should be cited unless verified. The existing thesis snapshot is publicly accessible.

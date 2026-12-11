@@ -4,7 +4,7 @@
   <name>vision_testbench</name>
   <version>0.1.0</version>
   <description>Hardware-agnostic, timestamp-accurate camera source for distributed vision benchmarks.</description>
-  <maintainer email="amir.imanipanah@gmail.com">Amir Imanipanah</maintainer>
+  <maintainer email="maintainer@example.invalid">Amir Imanipanah</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

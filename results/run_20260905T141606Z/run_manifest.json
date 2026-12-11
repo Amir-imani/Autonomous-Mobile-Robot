@@ -1,0 +1,152 @@
+{
+  "environment": {
+    "captured_utc": "2026-09-05T14:18:52Z",
+    "hostname": "[redacted host name]",
+    "logical_cpu_count": 16,
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.11 | packaged by Anaconda, Inc. | (main, Dec 10 2025, 21:21:58) [MSC v.1929 64 bit (AMD64)]",
+    "schema_version": "1.0",
+    "timer": "time.perf_counter_ns (monotonic high-resolution)"
+  },
+  "evidence_policy": "Every artifact distinguishes direct software execution, simulation/emulation, analytical estimate, and hardware-deferred work.",
+  "parameters": {
+    "core_iterations": 5000,
+    "frames": 60,
+    "neuro_iterations": 1000000,
+    "output": "<original-layout>/experiments/results/run_20260905T141606Z",
+    "payload_kib": 150,
+    "stress_duration": 5.0,
+    "surrogate_rounds": 64,
+    "trials": 3
+  },
+  "run_id": "run_20260905T141606Z",
+  "status": "complete",
+  "steps": [
+    {
+      "command": [
+        "<local-install>/python.exe",
+        "<original-layout>/experiments/codebase_audit.py",
+        "--output",
+        "<original-layout>/experiments/results/run_20260905T141606Z"
+      ],
+      "elapsed_s": 1.8762532999971882,
+      "returncode": 0,
+      "stderr_file": "step_01_stderr.txt",
+      "stdout_file": "step_01_stdout.txt",
+      "step": 1
+    },
+    {
+      "command": [
+        "<local-install>/python.exe",
+        "<original-layout>/experiments/core_logic_benchmark.py",
+        "--output",
+        "<original-layout>/experiments/results/run_20260905T141606Z",
+        "--trials",
+        "3",
+        "--iterations",
+        "5000"
+      ],
+      "elapsed_s": 1.5010404999993625,
+      "returncode": 0,
+      "stderr_file": "step_02_stderr.txt",
+      "stdout_file": "step_02_stdout.txt",
+      "step": 2
+    },
+    {
+      "command": [
+        "<local-install>/python.exe",
+        "<original-layout>/experiments/host_neuro_benchmark.py",
+        "--output",
+        "<original-layout>/experiments/results/run_20260905T141606Z",
+        "--trials",
+        "3",
+        "--iterations",
+        "1000000"
+      ],
+      "elapsed_s": 0.8286288000017521,
+      "returncode": 0,
+      "stderr_file": "step_03_stderr.txt",
+      "stdout_file": "step_03_stdout.txt",
+      "step": 3
+    },
+    {
+      "command": [
+        "<local-install>/python.exe",
+        "<original-layout>/experiments/offload_emulation.py",
+        "--output",
+        "<original-layout>/experiments/results/run_20260905T141606Z",
+        "--trials",
+        "3",
+        "--frames",
+        "60",
+        "--payload-kib",
+        "150",
+        "--rounds",
+        "64"
+      ],
+      "elapsed_s": 93.15054600000076,
+      "returncode": 0,
+      "stderr_file": "step_04_stderr.txt",
+      "stdout_file": "step_04_stdout.txt",
+      "step": 4
+    },
+    {
+      "command": [
+        "<local-install>/python.exe",
+        "<original-layout>/experiments/control_safety_checks.py",
+        "--output",
+        "<original-layout>/experiments/results/run_20260905T141606Z"
+      ],
+      "elapsed_s": 0.0843674000025203,
+      "returncode": 0,
+      "stderr_file": "step_05_stderr.txt",
+      "stdout_file": "step_05_stdout.txt",
+      "step": 5
+    },
+    {
+      "command": [
+        "<local-install>/python.exe",
+        "<original-layout>/experiments/stress_benchmark.py",
+        "--output",
+        "<original-layout>/experiments/results/run_20260905T141606Z",
+        "--trials",
+        "3",
+        "--duration",
+        "5.0",
+        "--workers",
+        "0,1,4,16"
+      ],
+      "elapsed_s": 68.45104720000018,
+      "returncode": 0,
+      "stderr_file": "step_06_stderr.txt",
+      "stdout_file": "step_06_stdout.txt",
+      "step": 6
+    },
+    {
+      "command": [
+        "<local-install>/python.exe",
+        "<original-layout>/experiments/analyze_results.py",
+        "--run-dir",
+        "<original-layout>/experiments/results/run_20260905T141606Z"
+      ],
+      "elapsed_s": 0.14636999999856926,
+      "returncode": 0,
+      "stderr_file": "step_07_stderr.txt",
+      "stdout_file": "step_07_stdout.txt",
+      "step": 7
+    },
+    {
+      "command": [
+        "<local-install>/python.exe",
+        "<original-layout>/experiments/generate_plots.py",
+        "--run-dir",
+        "<original-layout>/experiments/results/run_20260905T141606Z"
+      ],
+      "elapsed_s": 0.07895520000238321,
+      "returncode": 0,
+      "stderr_file": "step_08_stderr.txt",
+      "stdout_file": "step_08_stdout.txt",
+      "step": 8
+    }
+  ]
+}

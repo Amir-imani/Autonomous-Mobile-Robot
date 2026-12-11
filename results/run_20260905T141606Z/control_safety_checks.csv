@@ -1,0 +1,11 @@
+name,passed,detail,evidence_class
+wheel_rpm_saturation_bound,True,"left=65.289256, right=100.000000, scale=0.144314",B_source_derived_control_specification_model
+saturation_preserves_curvature_ratio,True,common scaling preserves left/right RPM ratio,B_source_derived_control_specification_model
+nonfinite_command_rejection_precondition,True,source callback finite-value guard rejects NaN,B_source_derived_control_specification_model
+startup_enters_safe_state,True,no validated command requires safe state,B_source_derived_control_specification_model
+watchdog_boundary_100ms_is_fresh,True,firmware comparison is strictly > 100 ms,B_source_derived_control_specification_model
+watchdog_101ms_is_stale,True,101 ms command age requires safe state,B_source_derived_control_specification_model
+drive_disable_is_safe,True,valid heartbeat with drive flag cleared still stops actuation,B_source_derived_control_specification_model
+production_i2c_fault_is_safe,True,latched I2C fault blocks drive outside bench mode,B_source_derived_control_specification_model
+bench_mode_does_not_bypass_command_stale,True,bench mode extends but does not remove command timeout,B_source_derived_control_specification_model
+upstream_timeout_dominates_stop_latency,True,model: stale upstream Twist can remain drive-enabled through 2000 ms,B_source_derived_control_specification_model

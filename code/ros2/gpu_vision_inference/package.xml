@@ -4,7 +4,7 @@
   <name>gpu_vision_inference</name>
   <version>0.1.0</version>
   <description>Bounded-latency GPU object detection accelerator for distributed ROS 2 vision.</description>
-  <maintainer email="amir.imanipanah@gmail.com">Amir Imanipanah</maintainer>
+  <maintainer email="maintainer@example.invalid">Amir Imanipanah</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

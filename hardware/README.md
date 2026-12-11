@@ -16,6 +16,8 @@ Each directory's `source/` has the editable KiCad `.kicad_pro`, `.kicad_sch` and
 
 ## Available outputs and limitations
 
+Use the [appendix index](../docs/APPENDIX_HARDWARE_INDEX.md) at the verified thesis source revision.
+
 - Pico carrier and Pi 5 protection directories include Gerber/drill exports and images.
 - STM8 directory includes a single-page schematic PDF and a 3D image, but no STM8 firmware in this repository. This board was fabricated and mounted, **not run as a validated active subsystem in the thesis experiments**.
 - Main/motor distribution boards have the editable KiCad triplets, but no packaged Gerber/drill exports, board photographs or structured BOMs.

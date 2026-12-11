@@ -1,8 +1,6 @@
 # Hardware-free experimental campaign
 
-This directory is isolated instrumentation for the distributed AMR codebase. It
-does not change robot runtime behavior. Raw output is immutable per run and every
-result carries an evidence class.
+This directory contains curated checkout tools for the distributed AMR codebase. The Chapter 7 run used the archived originals in a different layout. See the [cited run](../../results/README.md) and [reproduction guide](../../docs/BUILD_AND_REPRODUCE.md).
 
 ## Actual architecture found
 
@@ -78,26 +76,15 @@ Jitter in the host emulation is defined as the mean absolute difference between
 consecutive end-to-end latencies, `mean(|L[n]-L[n-1]|)`. Latency standard deviation
 is reported separately. The future ROS probe also logs inter-arrival intervals.
 
-## Run the current campaign
+## Run the cited host campaign
 
-Windows PowerShell:
+Extract the reproduction bundle into a disposable directory with Python 3.12 and a host C++ compiler. From the extraction root, use an output directory that does not exist.
 
-```powershell
-Set-Location 'D:\Code Prj\PI5 & ROS2\experiments'
-.\run_all.ps1
+```sh
+python experiments/run_all.py --output ../amr-reproduction-output
 ```
 
-Linux:
-
-```bash
-cd '/path/to/PI5 & ROS2/experiments'
-./run_all.sh
-```
-
-Defaults use three trials, 60 frames per impairment condition, a 150 KiB
-synthetic payload, and fixed random seeds. `run_manifest.json` records exact argv,
-environment, duration, return code, stdout and stderr for every step. `LATEST.txt`
-points to the newest run; prior runs are never deleted or overwritten.
+The archived run records 18 passing core behaviors, a separate LiDAR unit-contract detection and ten passing safety-model checks. The parser percentiles describe three batch means. The original defaults include three trials, 60 offload frames per condition and a 150 KiB synthetic payload. Outputs from the curated runner or any new execution must be kept separate from the historical run.
 
 ## ROS 2/DDS measurement on Ubuntu Humble
 
@@ -129,6 +116,8 @@ Use `tc/netem` runs in separate network namespaces/hosts for defensible network
 evidence. The built-in Windows experiment is application-layer emulation only.
 
 ## Real vision benchmark (deferred prerequisites)
+
+The cited Windows host campaign used a SHA-256 surrogate. The target GPU launch requires external `model_path` and defaults to GPU required with CPU fallback disabled.
 
 The existing `vision_testbench/launch/academic_benchmark.launch.py` is the correct
 pipeline. It requires Ubuntu ROS 2 Humble, GStreamer plugins, OpenCV built with

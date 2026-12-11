@@ -1,13 +1,12 @@
 # Executable architecture map
 
-This map reflects repository code as inspected on 2026-09-05. It is not an
-aspirational system diagram.
+This map describes software structure. The thesis records physical motor development and initial mapping. Chapter 7 uses [historical host evidence](../../results/README.md) and contains no measured autonomous-planning or GPU deployment.
 
 ## Deployment and nodes
 
 | Target | Process/node | Inputs | Outputs | Scheduling/threads |
 |---|---|---|---|---|
-| RP2040/Pico | firmware `main.cpp` core 0 | binary commands, encoders, IMU, GY-56 LiDAR, power monitors | 76-byte `RobotState`, motors, servos, USB diagnostics | IMU 100 Hz; motor 50 Hz; LiDAR 50 Hz; telemetry 50 Hz; diagnostic 10 Hz; 250 ms hardware watchdog |
+| RP2040/Pico | firmware `main.cpp` core 0 | binary commands, encoders, IMU, servo-swept LiDAR, power monitors | 76-byte `RobotState`, motors, servos, USB diagnostics | IMU 100 Hz; motor 50 Hz; LiDAR 50 Hz; telemetry 50 Hz; diagnostic 10 Hz; 250 ms hardware watchdog |
 | RP2040/Pico | firmware core 1 | normalized error/derivative/integral snapshot | 3-5-3 Neuro-PID gains | continuous loop with mutex exchange |
 | Pi 5 | `serial_bridge_node` | `/cmd_vel`, serial telemetry | serial commands plus 12 ROS topics | serial worker thread; 50 Hz command heartbeat; 2 ms ROS queue-drain timer |
 | Pi 5 | `differential_odometry_node` | `/pico/robot_state` | `/odom`; `odom -> base_footprint -> base_link` TF | subscription callback, receipt-time integration |
@@ -95,7 +94,7 @@ added to the wire protocol or another authoritative joint-state source.
   50 Hz, upstream timeout 2.0 s, wheel radius 0.03335 m, base 0.28 m, maximum
   100 RPM.
 - LiDAR: 0–180°, forward 90°, 1° requested bins, 0.02–4.0 m, reversal 1°,
-  launch timeout 0.25 s. Launch scale is 0.01 despite millimetre firmware field.
+  launch timeout 0.25 s. The launch scale is 0.01 for a millimetre-labelled firmware field. LaserScan uses metres. The fitted hardware native unit is unverified.
 - Live/mock camera: 1280×720 at 30 FPS, JPEG quality 85, maximum 4 MiB encoded
   frame, 150 ms lifespan; calibration optional by default.
 - Inference: 640×640 input, confidence 0.35, NMS 0.45, FP16 requested, GPU

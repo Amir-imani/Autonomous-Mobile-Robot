@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="540" viewBox="0 0 900 540">
+<rect width="100%" height="100%" fill="white"/>
+<text x="450.0" y="28" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">50 Hz scheduling lateness under concurrent load</text>
+<text x="450.0" y="48" text-anchor="middle" font-family="Arial" font-size="12" fill="#555">P99 across per-trial summaries; Category B Windows host stress emulation</text>
+<line x1="90" y1="455.00" x2="870" y2="455.00" stroke="#ddd"/>
+<text x="80" y="459.00" text-anchor="end" font-family="Arial" font-size="11">0.00</text>
+<line x1="90" y1="376.00" x2="870" y2="376.00" stroke="#ddd"/>
+<text x="80" y="380.00" text-anchor="end" font-family="Arial" font-size="11">0.27</text>
+<line x1="90" y1="297.00" x2="870" y2="297.00" stroke="#ddd"/>
+<text x="80" y="301.00" text-anchor="end" font-family="Arial" font-size="11">0.54</text>
+<line x1="90" y1="218.00" x2="870" y2="218.00" stroke="#ddd"/>
+<text x="80" y="222.00" text-anchor="end" font-family="Arial" font-size="11">0.81</text>
+<line x1="90" y1="139.00" x2="870" y2="139.00" stroke="#ddd"/>
+<text x="80" y="143.00" text-anchor="end" font-family="Arial" font-size="11">1.08</text>
+<line x1="90" y1="60.00" x2="870" y2="60.00" stroke="#ddd"/>
+<text x="80" y="64.00" text-anchor="end" font-family="Arial" font-size="11">1.35</text>
+<line x1="90" y1="60" x2="90" y2="455" stroke="#222"/>
+<line x1="90" y1="455" x2="870" y2="455" stroke="#222"/>
+<text transform="translate(20 257.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="13">P99 scheduling lateness (ms)</text>
+<text x="480.0" y="522" text-anchor="middle" font-family="Arial" font-size="13">Scenario</text>
+<rect x="130.95" y="254.86" width="113.10" height="200.14" fill="#1769aa"/>
+<text x="187.50" y="247.86" text-anchor="middle" font-family="Arial" font-size="11">0.685</text>
+<text x="187.50" y="473" text-anchor="middle" font-family="Arial" font-size="10">0</text>
+<rect x="325.95" y="260.95" width="113.10" height="194.05" fill="#ef6c00"/>
+<text x="382.50" y="253.95" text-anchor="middle" font-family="Arial" font-size="11">0.664</text>
+<text x="382.50" y="473" text-anchor="middle" font-family="Arial" font-size="10">1</text>
+<rect x="520.95" y="268.29" width="113.10" height="186.71" fill="#2e7d32"/>
+<text x="577.50" y="261.29" text-anchor="middle" font-family="Arial" font-size="11">0.639</text>
+<text x="577.50" y="473" text-anchor="middle" font-family="Arial" font-size="10">4</text>
+<rect x="715.95" y="111.52" width="113.10" height="343.48" fill="#7b1fa2"/>
+<text x="772.50" y="104.52" text-anchor="middle" font-family="Arial" font-size="11">1.176</text>
+<text x="772.50" y="473" text-anchor="middle" font-family="Arial" font-size="10">16</text>
+</svg>

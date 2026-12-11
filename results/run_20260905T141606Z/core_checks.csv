@@ -1,0 +1,20 @@
+group,name,passed,detail,evidence_class,result_type
+serial_protocol,canonical_crc_vector,True,123456789 -> 0x4B37,A_direct_software_execution,behavior_verification
+serial_protocol,wire_sizes,True,"RobotState=76 B, framed telemetry=80 B",A_direct_software_execution,behavior_verification
+serial_protocol,single_byte_fragmentation,True,single-byte fragmentation decoded exactly one valid frame,A_direct_software_execution,behavior_verification
+serial_protocol,coalesced_frames,True,7 coalesced frames decoded,A_direct_software_execution,behavior_verification
+serial_protocol,prefix_noise_recovery,True,parser resynchronized after prefix noise and overlapping header,A_direct_software_execution,behavior_verification
+serial_protocol,crc_corruption_recovery,True,one CRC failure counted; following valid frame recovered,A_direct_software_execution,behavior_verification
+serial_protocol,reserved_field_validation,True,valid CRC with nonzero reserved field rejected,A_direct_software_execution,behavior_verification
+serial_protocol,nonfinite_validation,True,valid CRC with NaN telemetry rejected,A_direct_software_execution,behavior_verification
+odometry,straight_exact_solution,True,10 s at 60 RPM -> x=2.095442300 m,A_direct_software_execution,behavior_verification
+odometry,in_place_rotation,True,in-place omega=0.748372250 rad/s,A_direct_software_execution,behavior_verification
+odometry,constant_arc_exact_solution,True,constant-twist arc error < 1e-12 m,A_direct_software_execution,behavior_verification
+odometry,zero_dt_guard,True,dt=0 preserves pose while returning instantaneous twist,A_direct_software_execution,behavior_verification
+odometry,runtime_geometry_update,True,runtime geometry update preserved pose and doubled incremental distance,A_direct_software_execution,behavior_verification
+lidar,increasing_boundary_sweep,True,179 observed/valid bins; 181-bin canonical scan,A_direct_software_execution,behavior_verification
+lidar,partial_sweep_timeout,True,timeout threshold is inclusive at 250 ms since last sample,A_direct_software_execution,behavior_verification
+lidar,duplicate_bin_nearest_return,True,nearest valid return retained for duplicate bin,A_direct_software_execution,behavior_verification
+lidar,invalid_range_rejection,True,invalid and out-of-range samples stay +inf,A_direct_software_execution,behavior_verification
+lidar,backward_clock_jump,True,backward time jump resets and reseeds accumulator,A_direct_software_execution,behavior_verification
+lidar,detect_launch_distance_unit_mismatch,True,"static unit audit: 1000 mm becomes 10 m, expected 1 m (10x mismatch)",A_static_source_audit,detected_defect

@@ -4,7 +4,7 @@
   <name>pi_camera_publisher</name>
   <version>0.1.0</version>
   <description>Timestamp-accurate CSI camera authority for the Raspberry Pi 5.</description>
-  <maintainer email="amir.imanipanah@gmail.com">Amir Imanipanah</maintainer>
+  <maintainer email="maintainer@example.invalid">Amir Imanipanah</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

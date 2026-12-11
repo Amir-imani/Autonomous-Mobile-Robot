@@ -1,0 +1,29 @@
+{
+  "compile_command": [
+    "<local-install>/g++.EXE",
+    "-std=c++17",
+    "-O3",
+    "-DNDEBUG",
+    "-ID:\\Code Prj\\PI5 & ROS2\\experiments\\firmware_host\\include",
+    "-ID:\\Code Prj\\PI5 & ROS2\\Robot_Pico_Firmware\\Robot_Pico_Firmware\\include",
+    "<original-layout>/Robot_Pico_Firmware/Robot_Pico_Firmware/src/Neuro_PID.cpp",
+    "<original-layout>/experiments/firmware_host/neuro_pid_host_test.cpp",
+    "-o",
+    "<original-layout>/experiments/results/run_20260905T141606Z/neuro_pid_host_test.exe"
+  ],
+  "compiler": "<local-install>/g++.EXE",
+  "environment": {
+    "captured_utc": "2026-09-05T14:16:10Z",
+    "hostname": "[redacted host name]",
+    "logical_cpu_count": 16,
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.11 | packaged by Anaconda, Inc. | (main, Dec 10 2025, 21:21:58) [MSC v.1929 64 bit (AMD64)]",
+    "schema_version": "1.0",
+    "timer": "time.perf_counter_ns (monotonic high-resolution)"
+  },
+  "evidence_class": "A_host_execution_of_production_cpp",
+  "iterations_per_trial": 1000000,
+  "limitation": "Measures only the pure forward pass on the development laptop; it is not RP2040 loop timing or physical controller performance.",
+  "status": "passed",
+  "trials": 3
+}

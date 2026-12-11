@@ -998,3 +998,234 @@ void setup() {
 
     last_time_imu = now_ms;
     last_time_motor = now_ms;
+    last_time_lidar = now_ms;
+    last_time_telemetry = now_ms;
+    last_time_diagnostic = now_ms;
+
+    robot_state.system_status_code =
+        i2c_fault_latched
+            ? SYSTEM_STATUS_I2C_FAULT
+            : SYSTEM_STATUS_READY;
+
+    enterSafeState();
+
+    watchdog_enable(
+        HARDWARE_WATCHDOG_TIMEOUT_MS,
+        false
+    );
+}
+
+// ============================================================================
+// Core 0 main loop
+// ============================================================================
+
+void loop() {
+    // Command reception remains active in every operating state.
+    pollCommandUART();
+
+    // Drain and parse incoming lidar bytes regardless of Safe State.
+    lidar_sensor.update();
+
+    // Perform physical encoder I2C reads regardless of Safe State.
+    left_encoder_read_valid =
+        encoder_left.update();
+
+    right_encoder_read_valid =
+        encoder_right.update();
+
+    const uint32_t now_ms = millis();
+
+    if (left_encoder_read_valid &&
+        right_encoder_read_valid) {
+        last_valid_sensor_time = now_ms;
+    } else {
+        i2c_fault_latched = true;
+    }
+
+    const bool sensor_data_stale =
+        static_cast<uint32_t>(
+            now_ms - last_valid_sensor_time
+        ) > SENSOR_STALE_TIMEOUT_MS;
+
+    const bool command_data_stale =
+        !has_valid_serial_command ||
+        (
+            static_cast<uint32_t>(
+                now_ms - last_valid_command_time
+            ) > COMMAND_STALE_TIMEOUT_MS
+        );
+
+    const bool i2c_fault_blocks_drive =
+        i2c_fault_latched &&
+        !BENCH_TEST_MODE_ENABLED;
+
+    const bool sensor_stale_blocks_drive =
+        sensor_data_stale &&
+        !BENCH_TEST_MODE_ENABLED;
+
+    const bool safe_state_required =
+        i2c_fault_blocks_drive ||
+        sensor_stale_blocks_drive ||
+        command_data_stale ||
+        !command_drive_enabled;
+
+    if (i2c_fault_latched) {
+        robot_state.system_status_code =
+            SYSTEM_STATUS_I2C_FAULT;
+    } else if (sensor_data_stale) {
+        robot_state.system_status_code =
+            SYSTEM_STATUS_ENCODER_STALE;
+    } else if (command_data_stale) {
+        robot_state.system_status_code =
+            SYSTEM_STATUS_COMMAND_STALE;
+    } else if (!command_drive_enabled) {
+        robot_state.system_status_code =
+            SYSTEM_STATUS_DRIVE_DISABLED;
+    } else {
+        robot_state.system_status_code =
+            SYSTEM_STATUS_READY;
+    }
+
+    if (safe_state_required) {
+        enterSafeState();
+    } else {
+        leaveSafeState();
+    }
+
+    // IMU acquisition and filtering always execute at 100 Hz.
+    if (static_cast<uint32_t>(
+            now_ms - last_time_imu
+        ) >= TASK_IMU_INTERVAL_MS) {
+        last_time_imu += TASK_IMU_INTERVAL_MS;
+        runIMUTick();
+    }
+
+    // Always execute the motor tick so encoder filtering, revolution counters,
+    // current, and battery telemetry continue updating during Safe State.
+    // runMotorControlTick() itself suppresses PID and drive() when unsafe.
+    if (static_cast<uint32_t>(
+            now_ms - last_time_motor
+        ) >= TASK_MOTOR_INTERVAL_MS) {
+        last_time_motor += TASK_MOTOR_INTERVAL_MS;
+        runMotorControlTick();
+    }
+
+    // Lidar/servo state collection always executes at its scheduled rate.
+    if (static_cast<uint32_t>(
+            now_ms - last_time_lidar
+        ) >= TASK_LIDAR_INTERVAL_MS) {
+        last_time_lidar += TASK_LIDAR_INTERVAL_MS;
+        runLidarTick();
+    }
+
+    robot_state.diagnostic_flags =
+        buildDiagnosticFlags(
+            sensor_data_stale,
+            command_data_stale
+        );
+
+    // Transmit the complete binary state at 50 Hz. A GY-56L1 measurement
+    // arrives no faster than every 55 ms, so every new sample is transmitted
+    // before the next sample can replace it.
+    if (static_cast<uint32_t>(
+            now_ms - last_time_telemetry
+        ) >= TASK_TELEMETRY_INTERVAL_MS) {
+        last_time_telemetry +=
+            TASK_TELEMETRY_INTERVAL_MS;
+
+        runTelemetryTick(now_ms);
+    }
+
+    // Keep human-readable USB diagnostics independent of the binary UART
+    // telemetry rate to prevent diagnostic output from becoming a bottleneck.
+    if (static_cast<uint32_t>(
+            now_ms - last_time_diagnostic
+        ) >= TASK_DIAGNOSTIC_INTERVAL_MS) {
+        last_time_diagnostic +=
+            TASK_DIAGNOSTIC_INTERVAL_MS;
+
+        runDiagnosticTick();
+    }
+
+    watchdog_update();
+}
+
+// ============================================================================
+// Core 1 Neural-PID inference
+// ============================================================================
+
+void setup1() {
+    delay(100);
+}
+
+void loop1() {
+    PIDInputSnapshot inputs_snapshot[WHEEL_COUNT]{};
+    bool safe_state_snapshot = true;
+
+    mutex_enter_blocking(&pid_exchange_mutex);
+
+    for (size_t wheel = 0U;
+         wheel < WHEEL_COUNT;
+         ++wheel) {
+        inputs_snapshot[wheel] =
+            pid_exchange.inputs[wheel];
+    }
+
+    safe_state_snapshot =
+        pid_exchange.safe_state;
+
+    mutex_exit(&pid_exchange_mutex);
+
+    if (safe_state_snapshot) {
+        mutex_enter_blocking(&pid_exchange_mutex);
+
+        for (size_t wheel = 0U;
+             wheel < WHEEL_COUNT;
+             ++wheel) {
+            pid_exchange.gains[wheel] =
+                PIDGainSnapshot{};
+        }
+
+        mutex_exit(&pid_exchange_mutex);
+
+        delay(1);
+        return;
+    }
+
+    PIDGainSnapshot calculated_gains[WHEEL_COUNT]{};
+
+    for (size_t wheel = 0U;
+         wheel < WHEEL_COUNT;
+         ++wheel) {
+        neuro_controller.computePID(
+            inputs_snapshot[wheel].error,
+            inputs_snapshot[wheel].derivative_error,
+            inputs_snapshot[wheel].integral_error,
+            calculated_gains[wheel].kp,
+            calculated_gains[wheel].ki,
+            calculated_gains[wheel].kd
+        );
+    }
+
+    mutex_enter_blocking(&pid_exchange_mutex);
+
+    if (pid_exchange.safe_state) {
+        for (size_t wheel = 0U;
+             wheel < WHEEL_COUNT;
+             ++wheel) {
+            pid_exchange.gains[wheel] =
+                PIDGainSnapshot{};
+        }
+    } else {
+        for (size_t wheel = 0U;
+             wheel < WHEEL_COUNT;
+             ++wheel) {
+            pid_exchange.gains[wheel] =
+                calculated_gains[wheel];
+        }
+    }
+
+    mutex_exit(&pid_exchange_mutex);
+
+    delay(1);
+}

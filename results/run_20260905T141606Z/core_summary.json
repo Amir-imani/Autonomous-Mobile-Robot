@@ -1,0 +1,270 @@
+{
+  "checks": {
+    "behavior_verifications_passed": 18,
+    "detected_defects": 1,
+    "failed": 0,
+    "items": [
+      {
+        "detail": "123456789 -> 0x4B37",
+        "evidence_class": "A_direct_software_execution",
+        "group": "serial_protocol",
+        "name": "canonical_crc_vector",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "RobotState=76 B, framed telemetry=80 B",
+        "evidence_class": "A_direct_software_execution",
+        "group": "serial_protocol",
+        "name": "wire_sizes",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "single-byte fragmentation decoded exactly one valid frame",
+        "evidence_class": "A_direct_software_execution",
+        "group": "serial_protocol",
+        "name": "single_byte_fragmentation",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "7 coalesced frames decoded",
+        "evidence_class": "A_direct_software_execution",
+        "group": "serial_protocol",
+        "name": "coalesced_frames",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "parser resynchronized after prefix noise and overlapping header",
+        "evidence_class": "A_direct_software_execution",
+        "group": "serial_protocol",
+        "name": "prefix_noise_recovery",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "one CRC failure counted; following valid frame recovered",
+        "evidence_class": "A_direct_software_execution",
+        "group": "serial_protocol",
+        "name": "crc_corruption_recovery",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "valid CRC with nonzero reserved field rejected",
+        "evidence_class": "A_direct_software_execution",
+        "group": "serial_protocol",
+        "name": "reserved_field_validation",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "valid CRC with NaN telemetry rejected",
+        "evidence_class": "A_direct_software_execution",
+        "group": "serial_protocol",
+        "name": "nonfinite_validation",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "10 s at 60 RPM -> x=2.095442300 m",
+        "evidence_class": "A_direct_software_execution",
+        "group": "odometry",
+        "name": "straight_exact_solution",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "in-place omega=0.748372250 rad/s",
+        "evidence_class": "A_direct_software_execution",
+        "group": "odometry",
+        "name": "in_place_rotation",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "constant-twist arc error < 1e-12 m",
+        "evidence_class": "A_direct_software_execution",
+        "group": "odometry",
+        "name": "constant_arc_exact_solution",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "dt=0 preserves pose while returning instantaneous twist",
+        "evidence_class": "A_direct_software_execution",
+        "group": "odometry",
+        "name": "zero_dt_guard",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "runtime geometry update preserved pose and doubled incremental distance",
+        "evidence_class": "A_direct_software_execution",
+        "group": "odometry",
+        "name": "runtime_geometry_update",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "179 observed/valid bins; 181-bin canonical scan",
+        "evidence_class": "A_direct_software_execution",
+        "group": "lidar",
+        "name": "increasing_boundary_sweep",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "timeout threshold is inclusive at 250 ms since last sample",
+        "evidence_class": "A_direct_software_execution",
+        "group": "lidar",
+        "name": "partial_sweep_timeout",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "nearest valid return retained for duplicate bin",
+        "evidence_class": "A_direct_software_execution",
+        "group": "lidar",
+        "name": "duplicate_bin_nearest_return",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "invalid and out-of-range samples stay +inf",
+        "evidence_class": "A_direct_software_execution",
+        "group": "lidar",
+        "name": "invalid_range_rejection",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "backward time jump resets and reseeds accumulator",
+        "evidence_class": "A_direct_software_execution",
+        "group": "lidar",
+        "name": "backward_clock_jump",
+        "passed": true,
+        "result_type": "behavior_verification"
+      },
+      {
+        "detail": "static unit audit: 1000 mm becomes 10 m, expected 1 m (10x mismatch)",
+        "evidence_class": "A_static_source_audit",
+        "group": "lidar",
+        "name": "detect_launch_distance_unit_mismatch",
+        "passed": true,
+        "result_type": "detected_defect"
+      }
+    ],
+    "passed": 19
+  },
+  "environment": {
+    "captured_utc": "2026-09-05T14:16:09Z",
+    "hostname": "[redacted host name]",
+    "logical_cpu_count": 16,
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.11 | packaged by Anaconda, Inc. | (main, Dec 10 2025, 21:21:58) [MSC v.1929 64 bit (AMD64)]",
+    "schema_version": "1.0",
+    "timer": "time.perf_counter_ns (monotonic high-resolution)"
+  },
+  "method": {
+    "iterations_per_parser_trial": 5000,
+    "jitter_definition": "not used for deterministic microbenchmarks",
+    "timing_scope": "in-process production core-logic execution",
+    "trials": 3
+  },
+  "microbenchmark_summary": [
+    {
+      "benchmark": "differential_kinematics",
+      "count": 3,
+      "max": 589.432,
+      "mean": 582.4866666666667,
+      "median": 581.266,
+      "metric": "ns_per_operation",
+      "min": 576.762,
+      "p95": 588.6154,
+      "p99": 589.26868,
+      "stddev": 6.422596463528891
+    },
+    {
+      "benchmark": "differential_kinematics",
+      "count": 3,
+      "max": 1733817.4151556448,
+      "mean": 1716916.235852302,
+      "median": 1720382.7507543878,
+      "metric": "throughput_hz",
+      "min": 1696548.5416468736,
+      "p95": 1732473.948715519,
+      "p99": 1733548.7218676195,
+      "stddev": 18874.712642262493
+    },
+    {
+      "benchmark": "lidar_accumulator",
+      "count": 3,
+      "max": 2201.418,
+      "mean": 2182.883333333333,
+      "median": 2178.028,
+      "metric": "ns_per_operation",
+      "min": 2169.204,
+      "p95": 2199.079,
+      "p99": 2200.9501999999998,
+      "stddev": 16.646805859783857
+    },
+    {
+      "benchmark": "lidar_accumulator",
+      "count": 3,
+      "max": 460998.59672027157,
+      "mean": 458127.3950123229,
+      "median": 459130.92026365135,
+      "metric": "throughput_hz",
+      "min": 454252.6680530458,
+      "p95": 460811.82907460956,
+      "p99": 460961.24319113913,
+      "stddev": 3483.1287075508612
+    },
+    {
+      "benchmark": "telemetry_parser",
+      "count": 3,
+      "max": 63410.4,
+      "mean": 63216.62666666667,
+      "median": 63243.38,
+      "metric": "ns_per_operation",
+      "min": 62996.1,
+      "p95": 63393.698,
+      "p99": 63407.0596,
+      "stddev": 208.44166602033738
+    },
+    {
+      "benchmark": "telemetry_parser",
+      "count": 3,
+      "max": 15873.998549116533,
+      "mean": 15818.73796947152,
+      "median": 15811.931620352992,
+      "metric": "throughput_hz",
+      "min": 15770.28373894503,
+      "p95": 15867.79185624018,
+      "p99": 15872.757210541262,
+      "stddev": 52.19133312601019
+    }
+  ],
+  "motion_simulation": {
+    "dt_s": 0.02,
+    "evidence_class": "B_deterministic_kinematic_simulation",
+    "final_pose": {
+      "x_m": 0.8767418379267469,
+      "y_m": 0.07070236752367763,
+      "yaw_rad": -0.16705737604454726
+    },
+    "limitation": "No motor, encoder, wheel-slip, terrain, timing, or sensor dynamics.",
+    "model": "ideal no-slip differential drive; exact production kinematics",
+    "saturated_steps": 50,
+    "steps": 400
+  },
+  "process_resources": {
+    "cpu_percent_one_core": 99.87920790180571,
+    "cpu_percent_system": 6.242450493862857,
+    "peak_rss_mb": 33.13671875,
+    "samples": 23
+  }
+}

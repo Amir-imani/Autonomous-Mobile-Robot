@@ -998,3 +998,42 @@ class PicoSerialBridge(Node):
             previous_time = self._last_warning_times.get(key, -math.inf)
             if now - previous_time < self.WARNING_THROTTLE_SECONDS:
                 return
+            self._last_warning_times[key] = now
+
+        if error:
+            self.get_logger().error(message)
+        else:
+            self.get_logger().warning(message)
+
+    def destroy_node(self) -> bool:
+        # The worker owns normal serial I/O.  Stop and join it before closing
+        # the descriptor to avoid a read/close race during normal shutdown.
+        self._stop_event.set()
+        if self._worker_thread.is_alive():
+            self._worker_thread.join(timeout=2.0)
+        self._close_serial()
+        return super().destroy_node()
+
+
+def main(args=None) -> None:
+    rclpy.init(args=args)
+    node: Optional[PicoSerialBridge] = None
+
+    try:
+        node = PicoSerialBridge()
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    except Exception as exc:
+        rclpy.logging.get_logger('serial_bridge_node').fatal(
+            'Fatal Pico serial bridge error: %s' % exc
+        )
+    finally:
+        if node is not None:
+            node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()

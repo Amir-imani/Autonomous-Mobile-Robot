@@ -59,4 +59,6 @@ mechanical/
 - **`.pdf`**: drawing or cutting reference.
 - This source snapshot does not include a native `.SLDASM` assembly, complete fastener inventory or validated printing profiles. Verify source-to-drawing agreement, dimensions, external CAD references and fits before reproducing hardware.
 
-For stable thesis citations, use the final selected revision's commit SHA. Repository access remains subject to its private visibility.
+The released design files and paths are preserved. The record does not establish complete native assembly dependencies or fabrication tolerances.
+
+For stable thesis citations, use the final selected revision's commit SHA. The existing thesis snapshot is publicly accessible.

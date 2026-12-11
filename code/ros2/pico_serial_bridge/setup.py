@@ -17,7 +17,7 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='Amir Imanipanah',
-    maintainer_email='amir.imanipanah@gmail.com',
+    maintainer_email='maintainer@example.invalid',
     description='Robust binary serial bridge for a Raspberry Pi Pico.',
     license='Apache-2.0',
     entry_points={'console_scripts': [

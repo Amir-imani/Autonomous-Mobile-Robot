@@ -1,0 +1,9 @@
+tool,available,path,version
+python,True,<local-install>/python.EXE,Python 3.13.11
+ros2,False,,
+colcon,False,,
+pio,False,,
+g++,True,<local-install>/g++.EXE,"g++.EXE (Rev8, Built by MSYS2 project) 15.2.0"
+cmake,False,,
+docker,False,,
+nvidia-smi,True,<local-install>/nvidia-smi.EXE,"NVIDIA GeForce RTX 4060 Laptop GPU, 572.83, 8188 MiB"

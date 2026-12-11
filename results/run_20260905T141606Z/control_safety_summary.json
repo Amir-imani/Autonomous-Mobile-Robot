@@ -1,0 +1,76 @@
+{
+  "evidence_class": "B_source_derived_control_specification_model",
+  "failed": 0,
+  "limitation": "This is a source-derived state/kinematics specification model, not execution of main.cpp or measurement of motor stop time.",
+  "passed": 10,
+  "results": [
+    {
+      "detail": "left=65.289256, right=100.000000, scale=0.144314",
+      "evidence_class": "B_source_derived_control_specification_model",
+      "name": "wheel_rpm_saturation_bound",
+      "passed": true
+    },
+    {
+      "detail": "common scaling preserves left/right RPM ratio",
+      "evidence_class": "B_source_derived_control_specification_model",
+      "name": "saturation_preserves_curvature_ratio",
+      "passed": true
+    },
+    {
+      "detail": "source callback finite-value guard rejects NaN",
+      "evidence_class": "B_source_derived_control_specification_model",
+      "name": "nonfinite_command_rejection_precondition",
+      "passed": true
+    },
+    {
+      "detail": "no validated command requires safe state",
+      "evidence_class": "B_source_derived_control_specification_model",
+      "name": "startup_enters_safe_state",
+      "passed": true
+    },
+    {
+      "detail": "firmware comparison is strictly > 100 ms",
+      "evidence_class": "B_source_derived_control_specification_model",
+      "name": "watchdog_boundary_100ms_is_fresh",
+      "passed": true
+    },
+    {
+      "detail": "101 ms command age requires safe state",
+      "evidence_class": "B_source_derived_control_specification_model",
+      "name": "watchdog_101ms_is_stale",
+      "passed": true
+    },
+    {
+      "detail": "valid heartbeat with drive flag cleared still stops actuation",
+      "evidence_class": "B_source_derived_control_specification_model",
+      "name": "drive_disable_is_safe",
+      "passed": true
+    },
+    {
+      "detail": "latched I2C fault blocks drive outside bench mode",
+      "evidence_class": "B_source_derived_control_specification_model",
+      "name": "production_i2c_fault_is_safe",
+      "passed": true
+    },
+    {
+      "detail": "bench mode extends but does not remove command timeout",
+      "evidence_class": "B_source_derived_control_specification_model",
+      "name": "bench_mode_does_not_bypass_command_stale",
+      "passed": true
+    },
+    {
+      "detail": "model: stale upstream Twist can remain drive-enabled through 2000 ms",
+      "evidence_class": "B_source_derived_control_specification_model",
+      "name": "upstream_timeout_dominates_stop_latency",
+      "passed": true
+    }
+  ],
+  "source_constants": {
+    "bridge_cmd_vel_timeout_ms": 2000,
+    "command_period_ms": 20,
+    "max_wheel_rpm": 100.0,
+    "pico_production_command_timeout_ms": 100,
+    "wheel_base_m": 0.28,
+    "wheel_radius_m": 0.03335
+  }
+}

@@ -12,6 +12,8 @@ For implementation architecture, interfaces and code entry points see [the softw
 
 ## Thesis evidence and revision policy
 
+See the [build guide](BUILD_AND_REPRODUCE.md) and [historical evidence](../results/README.md) for the cited experiment and its reproducibility limits.
+
 The software tests include source-executed checks and emulated workloads, which must not be presented as physical robot/GPU measurements. The hardware and mechanical file sets are engineering deliverables; manufacturing drawings do not by themselves certify testing or tolerances.
 
-For final submission, link to the exact Git commit used for this thesis snapshot. The repository is private, so external reviewers need collaborator access or an intentionally published copy.
+For final submission, link to the exact Git commit used for this thesis snapshot. The existing thesis snapshot is publicly accessible.

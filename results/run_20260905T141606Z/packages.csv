@@ -1,0 +1,7 @@
+package,build_type,path
+amr_description,ament_cmake,pi 5\amr_description
+distributed_vision_msgs,ament_cmake,pi 5\distributed_vision_msgs
+gpu_vision_inference,ament_cmake,pi 5\gpu_vision_inference
+pi_camera_publisher,ament_cmake,pi 5\pi_camera_publisher
+pico_serial_bridge,ament_python,pi 5\ROS2
+vision_testbench,ament_cmake,pi 5\vision_testbench

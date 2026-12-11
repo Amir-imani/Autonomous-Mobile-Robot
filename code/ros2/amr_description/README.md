@@ -39,10 +39,10 @@ TF authorities while allowing live roll and pitch.
 
 ## Build and visualize
 
-Deploy this directory to `/home/amirali/robot_ws/src/amr_description`, then run:
+Deploy this directory to `~/robot_ws/src/amr_description`, then run:
 
 ```bash
-cd /home/amirali/robot_ws
+cd ~/robot_ws
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --packages-select amr_description --symlink-install
 source install/setup.bash

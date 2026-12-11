@@ -37,7 +37,7 @@ Base directory: [`code/firmware/pico/`](../code/firmware/pico/).
 | [`include/Config.h`](../code/firmware/pico/include/Config.h) | Pin assignments, safety/timing constants and hardware configuration |
 | [`include/Robot_State.h`](../code/firmware/pico/include/Robot_State.h) | Packed telemetry structure and diagnostics flags |
 | [`include/ROS2_Structs.h`](../code/firmware/pico/include/ROS2_Structs.h) | Shared firmware-side structures for communication |
-| [`src/Serial_Bridge.cpp`](../code/firmware/pico/src/Serial_Bridge.cpp) | Binary telemetry framing and CRC16/IBM |
+| [`src/Serial_Bridge.cpp`](../code/firmware/pico/src/Serial_Bridge.cpp) | Binary telemetry framing and CRC-16/MODBUS |
 | [`src/Motor_BTS7960.cpp`](../code/firmware/pico/src/Motor_BTS7960.cpp) | Motor-driver interface |
 | [`src/Encoder_AS5600.cpp`](../code/firmware/pico/src/Encoder_AS5600.cpp) | Angle wrapping, wheel RPM and accumulated turns |
 | [`src/IMU_9DOF.cpp`](../code/firmware/pico/src/IMU_9DOF.cpp) | IMU and magnetometer readings |
@@ -50,7 +50,7 @@ Base directory: [`code/firmware/pico/`](../code/firmware/pico/).
 | [`training/train_neuro_pid.py`](../code/firmware/pico/training/train_neuro_pid.py) | Additional training script |
 | [`platformio.ini`](../code/firmware/pico/platformio.ini) | Build environment |
 
-Matching declarations for firmware drivers are in [`include/`](../code/firmware/pico/include/). The neural network is trained off-device; the RP2040 executes a C++ forward pass, not PyTorch training. The command payload is 16 bytes and telemetry payload 76 bytes, both little-endian with the same CRC polynomial/initial value on Pico and Pi. Consult the source for the precise packet layout, safety conditions and calibrated parameters.
+Matching declarations for firmware drivers are in [`include/`](../code/firmware/pico/include/). The neural network is trained off-device; the RP2040 executes a C++ forward pass, not PyTorch training. The command payload is 16 bytes and telemetry payload 76 bytes, both little-endian with the same CRC-16/MODBUS parameters on Pico and Pi. Consult the source for the precise packet layout, safety conditions and calibrated parameters.
 
 ## 2. ROS 2 on Raspberry Pi 5
 
@@ -63,12 +63,14 @@ All ROS packages are in [`code/ros2/`](../code/ros2/).
 - [`robot_core.launch.py`](../code/ros2/pico_serial_bridge/launch/robot_core.launch.py): composes the core robot nodes, including robot-state publication.
 - [`package.xml`](../code/ros2/pico_serial_bridge/package.xml) and [`setup.py`](../code/ros2/pico_serial_bridge/setup.py): ROS package/build metadata.
 
+The telemetry field is named `lidar_distance_mm`. The ROS launch uses a 0.01 scale, while LaserScan ranges use metres. If the input unit is millimetres, the conversion is 0.001. If it is centimetres, 0.01 is appropriate. The fitted hardware unit and calibration remain unverified. The historical host suite detected this unit-contract discrepancy.
+
 **`amr_description` (Xacro/URDF):**
 - [`amr.urdf.xacro`](../code/ros2/amr_description/urdf/amr.urdf.xacro) includes modular chassis, drivetrain, casters and sensor descriptions from the same directory.
 - [`physical_parameters.yaml`](../code/ros2/amr_description/config/physical_parameters.yaml) holds robot dimensions and joint limits.
 - [`display.launch.py`](../code/ros2/amr_description/launch/display.launch.py) and [`amr_description.rviz`](../code/ros2/amr_description/rviz/amr_description.rviz) support RViz inspection.
 
-Odometry/TF/LaserScan are navigation **infrastructure**. This repository does not contain production Nav2 planners, SLAM Toolbox source, a map/ground-truth dataset or a complete obstacle-avoidance controller. Initial SLAM integration mentioned in the thesis must not be conflated with a completed evaluated navigation stack.
+Odometry/TF/LaserScan are navigation **infrastructure**. This repository does not contain production Nav2 planners, SLAM Toolbox source, a map/ground-truth dataset or a complete obstacle-avoidance controller. The thesis documents initial mapping tests and an RViz capture. The exact historical SLAM package and configuration remain unestablished. Autonomous route planning did not reach execution.
 
 ## 3. Camera and distributed vision
 
@@ -81,6 +83,7 @@ Odometry/TF/LaserScan are navigation **infrastructure**. This repository does no
 - [`mock_camera_publisher_node.cpp`](../code/ros2/vision_testbench/src/mock_camera_publisher_node.cpp): hardware-independent image publisher; test configurations and launches are alongside it.
 
 The source expresses a GPU-oriented processing design; source availability alone is **not evidence** of measured CUDA/FP16 acceleration. Check the active backend, a compatible ONNX model and actual hardware before reporting GPU-specific results. The repository does not bundle a trained ONNX model.
+The GPU launch requires external `model_path` and accepts optional `labels_path`. Defaults require a GPU and disable CPU fallback. The archived host run used a SHA-256 surrogate, with no measured GPU inference.
 
 ## 4. Reproducible software experiments
 
@@ -88,7 +91,7 @@ Base directory: [`code/experiments/`](../code/experiments/). Consult its [detail
 
 | File | Function |
 |---|---|
-| [`run_all.py`](../code/experiments/run_all.py) | Launches the experimental campaign |
+| [`run_all.py`](../code/experiments/run_all.py) | Curated checkout campaign |
 | [`codebase_audit.py`](../code/experiments/codebase_audit.py) | Codebase inventory and static checks |
 | [`control_safety_checks.py`](../code/experiments/control_safety_checks.py) | Source-derived safety checks |
 | [`core_logic_benchmark.py`](../code/experiments/core_logic_benchmark.py) | Direct functional/microbenchmark tests |
@@ -108,12 +111,8 @@ Base directory: [`code/experiments/`](../code/experiments/). Consult its [detail
 
 ## How to navigate and reproduce
 
-1. Read [`code/README.md`](../code/README.md) for package entry points and [`experiments/README.md`](../code/experiments/README.md) for test prerequisites.
-2. Build RP2040 firmware using [`platformio.ini`](../code/firmware/pico/platformio.ini) in an environment with supported board/toolchain and connected sensors.
-3. Build ROS packages with a compatible ROS 2 development environment; dependency and launch declarations reside in each package's `package.xml`, `CMakeLists.txt`, `setup.py` and `launch/` files.
-4. Set camera, serial port, robot geometry and inference parameters for the actual platform; never assume a demonstration configuration is a measured physical setup.
-5. Run applicable host experiments using `python run_all.py` from `code/experiments/`; inspect produced manifests and evidence classes. ROS 2 and Linux network experiments require their own prerequisites.
+The [build guide](BUILD_AND_REPRODUCE.md) covers the pinned RP2040 dependencies and the six-package ROS 2 workspace. The [historical run and manifest](../results/README.md) identify the measurements cited in Chapter 7. The separate original-layout bundle preserves the corresponding experimental tools and inputs.
 
 ## Thesis links and versioning
 
-The thesis should point to a **fixed commit SHA** or a release tag at submission, not moving branch `main`. GitHub file links then use `https://github.com/Amir-imani/Autonomous-Mobile-Robot/blob/<commit-sha>/<path>`. This repository is private at the time this guide was prepared: reviewers need repository access to open hyperlinks or QR codes.
+The historical source snapshot is public. Cite the exact Git commit SHA and matching release tag after the corrected snapshot has been published and verified. The approved thesis PDF retains its existing source links until a separate update.

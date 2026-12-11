@@ -1,0 +1,30 @@
+{
+  "bandwidth_model": "one-way payload serialization delay = payload_bits / configured_bps",
+  "environment": {
+    "captured_utc": "2026-09-05T14:17:43Z",
+    "hostname": "[redacted host name]",
+    "logical_cpu_count": 16,
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.11 | packaged by Anaconda, Inc. | (main, Dec 10 2025, 21:21:58) [MSC v.1929 64 bit (AMD64)]",
+    "schema_version": "1.0",
+    "timer": "time.perf_counter_ns (monotonic high-resolution)"
+  },
+  "evidence_class": "B_host_process_and_application_layer_network_emulation",
+  "jitter_definition": "mean absolute difference between consecutive delivered-frame end-to-end latencies; latency stddev is also reported",
+  "latency_definition": "sender perf_counter_ns to worker completion timestamp",
+  "limitations": [
+    "Loopback TCP and separate processes are not DDS or separate hosts.",
+    "Delay, jitter, bandwidth, and loss are application-layer emulations.",
+    "SHA-256 is a compute surrogate, not image decode or AI inference.",
+    "Sequential request/result timing does not model a queued live camera.",
+    "Windows scheduling and this laptop are not Raspberry Pi 5 performance."
+  ],
+  "loss_model": "seeded independent Bernoulli drop after emulated input delay",
+  "parameters": {
+    "compute_surrogate_sha256_rounds": 64,
+    "frames_per_condition_per_trial": 60,
+    "payload_kib": 150,
+    "random_seed_base": 20260905,
+    "trials": 3
+  }
+}

@@ -998,3 +998,408 @@ private:
     metrics.pipeline_drop_total = metrics.dds_gap_total + metrics.overwrite_total +
       metrics.stale_total + metrics.invalid_total + metrics.processing_failure_total;
     telemetry_logger_->enqueue(std::move(metrics));
+  }
+
+  double frame_age_ms(const sensor_msgs::msg::CompressedImage & frame) const
+  {
+    const rclcpp::Time acquisition_time(frame.header.stamp);
+    return (now() - acquisition_time).seconds() * 1000.0;
+  }
+
+  void process_frame(const FrameEnvelope & envelope)
+  {
+    const auto & frame = envelope.message;
+    FrameMetrics metrics = envelope.metrics;
+    metrics.queue_delay_ms = std::chrono::duration<double, std::milli>(
+      std::chrono::steady_clock::now() - envelope.receipt_steady).count();
+    const double source_age_ms = frame_age_ms(*frame);
+    metrics.frame_age_at_inference_ms = source_age_ms;
+    {
+      std::lock_guard<std::mutex> lock(metrics_mutex_);
+      last_source_age_ms_ = source_age_ms;
+    }
+    if (source_age_ms < -future_stamp_tolerance_ms_) {
+      stale_frames_.fetch_add(1);
+      metrics.status = "dropped_future_timestamp";
+      record_metrics(std::move(metrics));
+      RCLCPP_ERROR_THROTTLE(
+        get_logger(), *get_clock(), 5000,
+        "Frame timestamp is %.1f ms in the future; synchronize Pi and laptop clocks.",
+        -source_age_ms);
+      return;
+    }
+    if (source_age_ms > stale_frame_drop_ms_) {
+      stale_frames_.fetch_add(1);
+      metrics.status = "dropped_stale";
+      record_metrics(std::move(metrics));
+      RCLCPP_WARN_THROTTLE(
+        get_logger(), *get_clock(), 5000,
+        "Dropping stale source frame aged %.1f ms.", source_age_ms);
+      return;
+    }
+    if (source_age_ms > latency_warning_ms_) {
+      RCLCPP_WARN_THROTTLE(
+        get_logger(), *get_clock(), 5000,
+        "Source frame age is %.1f ms before decode/inference.", source_age_ms);
+    }
+
+    try {
+      const auto decode_start = std::chrono::steady_clock::now();
+      cv::Mat image = decode_image(frame->data);
+      metrics.decode_ms = std::chrono::duration<double, std::milli>(
+        std::chrono::steady_clock::now() - decode_start).count();
+      if (image.empty() || image.type() != CV_8UC3) {
+        invalid_frames_.fetch_add(1);
+        metrics.status = "invalid_jpeg_decode";
+        metrics.end_to_end_ms = frame_age_ms(*frame);
+        record_metrics(std::move(metrics));
+        RCLCPP_ERROR_THROTTLE(
+          get_logger(), *get_clock(), 5000,
+          "Compressed image could not be decoded as an 8-bit color image.");
+        return;
+      }
+
+      DetectorResult detector_result = detector_->detect(image);
+      metrics.detector_preprocess_ms = detector_result.preprocess_ms;
+      metrics.inference_ms = detector_result.forward_ms;
+      metrics.detector_postprocess_ms = detector_result.postprocess_ms;
+      metrics.inference_backend = detector_->backend_name();
+
+      publish_detection_array(
+        *frame, image.size(), source_age_ms, metrics.inference_ms,
+        detector_result.detections);
+      const auto annotation_start = std::chrono::steady_clock::now();
+      annotate_image(image, detector_result.detections);
+      publish_annotated_image(*frame, image);
+      metrics.annotation_encode_ms = std::chrono::duration<double, std::milli>(
+        std::chrono::steady_clock::now() - annotation_start).count();
+      metrics.end_to_end_ms = frame_age_ms(*frame);
+      metrics.detection_count = static_cast<uint32_t>(std::min<size_t>(
+        detector_result.detections.size(), std::numeric_limits<uint32_t>::max()));
+      metrics.status = "processed";
+
+      processed_frames_.fetch_add(1);
+      const auto processed_steady = std::chrono::steady_clock::now();
+      {
+        std::lock_guard<std::mutex> lock(metrics_mutex_);
+        last_processed_steady_ = processed_steady;
+        if (!benchmark_first_processed_steady_.has_value()) {
+          benchmark_first_processed_steady_ = processed_steady;
+        }
+        benchmark_last_processed_steady_ = processed_steady;
+        last_inference_ms_ = metrics.inference_ms;
+        last_detection_count_ = detector_result.detections.size();
+      }
+      record_metrics(std::move(metrics));
+    } catch (...) {
+      inference_errors_.fetch_add(1);
+      metrics.inference_backend = detector_->backend_name();
+      metrics.end_to_end_ms = frame_age_ms(*frame);
+      metrics.status = "processing_failure";
+      record_metrics(std::move(metrics));
+      throw;
+    }
+  }
+
+  void publish_detection_array(
+    const sensor_msgs::msg::CompressedImage & source, const cv::Size & image_size,
+    const double source_age_ms, const double inference_time_ms,
+    const std::vector<Detection> & detections)
+  {
+    distributed_vision_msgs::msg::Detection2DArray output;
+    output.header = source.header;
+    output.image_width = static_cast<uint32_t>(image_size.width);
+    output.image_height = static_cast<uint32_t>(image_size.height);
+    output.source_frame_age_ms = static_cast<float>(source_age_ms);
+    output.inference_time_ms = static_cast<float>(inference_time_ms);
+    output.backend = detector_->backend_name();
+    output.detections.reserve(detections.size());
+    for (const Detection & detection : detections) {
+      distributed_vision_msgs::msg::Detection2D message;
+      message.class_id = detection.class_id;
+      message.class_name = detection.class_name;
+      message.confidence = detection.confidence;
+      message.x_min = static_cast<float>(detection.bounding_box.x);
+      message.y_min = static_cast<float>(detection.bounding_box.y);
+      message.x_max = static_cast<float>(
+        detection.bounding_box.x + detection.bounding_box.width);
+      message.y_max = static_cast<float>(
+        detection.bounding_box.y + detection.bounding_box.height);
+      output.detections.push_back(std::move(message));
+    }
+    detections_publisher_->publish(std::move(output));
+  }
+
+  static void annotate_image(cv::Mat & image, const std::vector<Detection> & detections)
+  {
+    for (const Detection & detection : detections) {
+      const cv::Scalar color(
+        64 + (detection.class_id * 53U) % 192U,
+        64 + (detection.class_id * 97U) % 192U,
+        64 + (detection.class_id * 193U) % 192U);
+      cv::rectangle(image, detection.bounding_box, color, 2, cv::LINE_AA);
+      std::ostringstream label;
+      label << detection.class_name << ' ' << std::fixed << std::setprecision(2)
+            << detection.confidence;
+      int baseline = 0;
+      const cv::Size label_size = cv::getTextSize(
+        label.str(), cv::FONT_HERSHEY_SIMPLEX, 0.5, 1, &baseline);
+      const int text_top = std::max(0, detection.bounding_box.y - label_size.height - baseline - 4);
+      const int background_width = std::min(
+        image.cols - detection.bounding_box.x, label_size.width + 6);
+      const int background_height = std::min(
+        image.rows - text_top, label_size.height + baseline + 4);
+      if (background_width > 0 && background_height > 0) {
+        cv::rectangle(
+          image,
+          cv::Rect(detection.bounding_box.x, text_top, background_width, background_height),
+          color, cv::FILLED);
+      }
+      cv::putText(
+        image, label.str(),
+        cv::Point(detection.bounding_box.x + 3, text_top + label_size.height + 1),
+        cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0, 0, 0), 1, cv::LINE_AA);
+    }
+  }
+
+  void publish_annotated_image(
+    const sensor_msgs::msg::CompressedImage & source, const cv::Mat & annotated)
+  {
+    std::vector<uint8_t> encoded;
+    const std::vector<int> parameters{cv::IMWRITE_JPEG_QUALITY, annotated_jpeg_quality_};
+    if (!cv::imencode(".jpg", annotated, encoded, parameters)) {
+      throw std::runtime_error("failed to JPEG-encode annotated image");
+    }
+    sensor_msgs::msg::CompressedImage output;
+    output.header = source.header;
+    output.format = "bgr8; jpeg compressed bgr8";
+    output.data = std::move(encoded);
+    annotated_publisher_->publish(std::move(output));
+  }
+
+  static diagnostic_msgs::msg::KeyValue key_value(
+    const std::string & key, const std::string & value)
+  {
+    diagnostic_msgs::msg::KeyValue result;
+    result.key = key;
+    result.value = value;
+    return result;
+  }
+
+  template<typename ValueT>
+  static std::string number_string(const ValueT value)
+  {
+    std::ostringstream output;
+    output << value;
+    return output.str();
+  }
+
+  void publish_diagnostics()
+  {
+    diagnostic_msgs::msg::DiagnosticArray array;
+    array.header.stamp = now().to_msg();
+    diagnostic_msgs::msg::DiagnosticStatus status;
+    status.name = "distributed_vision/gpu_inference";
+    status.hardware_id = detector_->backend_name();
+
+    std::optional<std::chrono::steady_clock::time_point> last_received;
+    std::optional<std::chrono::steady_clock::time_point> last_processed;
+    std::optional<std::chrono::steady_clock::time_point> last_error;
+    double source_age_ms = 0.0;
+    double inference_ms = 0.0;
+    size_t detection_count = 0;
+    {
+      std::lock_guard<std::mutex> lock(metrics_mutex_);
+      last_received = last_received_steady_;
+      last_processed = last_processed_steady_;
+      last_error = last_error_steady_;
+      source_age_ms = last_source_age_ms_;
+      inference_ms = last_inference_ms_;
+      detection_count = last_detection_count_;
+    }
+
+    const auto steady_now = std::chrono::steady_clock::now();
+    const double receive_silence_ms = last_received.has_value() ?
+      std::chrono::duration<double, std::milli>(steady_now - *last_received).count() :
+      std::numeric_limits<double>::infinity();
+    const double process_silence_ms = last_processed.has_value() ?
+      std::chrono::duration<double, std::milli>(steady_now - *last_processed).count() :
+      std::numeric_limits<double>::infinity();
+    const double last_error_age_ms = last_error.has_value() ?
+      std::chrono::duration<double, std::milli>(steady_now - *last_error).count() :
+      std::numeric_limits<double>::infinity();
+
+    if (receive_silence_ms > no_frame_timeout_ms_) {
+      status.level = diagnostic_msgs::msg::DiagnosticStatus::ERROR;
+      status.message = "camera stream unavailable";
+    } else if (source_age_ms > latency_warning_ms_ ||
+      process_silence_ms > no_frame_timeout_ms_ || last_error_age_ms < no_frame_timeout_ms_)
+    {
+      status.level = diagnostic_msgs::msg::DiagnosticStatus::WARN;
+      status.message = "perception latency or processing errors observed";
+    } else {
+      status.level = diagnostic_msgs::msg::DiagnosticStatus::OK;
+      status.message = "GPU perception healthy";
+    }
+
+    status.values.push_back(key_value("inference_backend", detector_->backend_name()));
+    status.values.push_back(key_value("decode_backend", decode_backend_name_));
+    status.values.push_back(key_value("received_frames", number_string(received_frames_.load())));
+    status.values.push_back(key_value("processed_frames", number_string(processed_frames_.load())));
+    status.values.push_back(key_value("dds_dropped_frames", number_string(dds_dropped_frames_.load())));
+    status.values.push_back(key_value("overwritten_frames", number_string(overwritten_frames_.load())));
+    status.values.push_back(key_value("stale_frames", number_string(stale_frames_.load())));
+    status.values.push_back(key_value("invalid_frames", number_string(invalid_frames_.load())));
+    status.values.push_back(key_value("inference_errors", number_string(inference_errors_.load())));
+    status.values.push_back(key_value("last_source_age_ms", number_string(source_age_ms)));
+    status.values.push_back(key_value("last_inference_ms", number_string(inference_ms)));
+    status.values.push_back(key_value("last_detection_count", number_string(detection_count)));
+    status.values.push_back(key_value("receive_silence_ms", number_string(receive_silence_ms)));
+    status.values.push_back(key_value("last_error_age_ms", number_string(last_error_age_ms)));
+    array.status.push_back(std::move(status));
+    diagnostics_publisher_->publish(std::move(array));
+  }
+
+  void report_summary()
+  {
+    PipelineCounters counters;
+    counters.decode_backend = decode_backend_name_;
+    counters.inference_backend = detector_->backend_name();
+    counters.expected_frame_rate_hz = expected_frame_rate_hz_;
+    counters.received_frames = received_frames_.load();
+    counters.processed_frames = processed_frames_.load();
+    counters.dds_dropped_frames = dds_dropped_frames_.load();
+    counters.overwritten_frames = overwritten_frames_.load();
+    counters.stale_frames = stale_frames_.load();
+    counters.invalid_frames = invalid_frames_.load();
+    counters.processing_failures = inference_errors_.load();
+
+    {
+      std::lock_guard<std::mutex> lock(metrics_mutex_);
+      if (counters.processed_frames >= 2U && benchmark_first_processed_steady_.has_value() &&
+        benchmark_last_processed_steady_.has_value())
+      {
+        const double elapsed_seconds = std::chrono::duration<double>(
+          *benchmark_last_processed_steady_ - *benchmark_first_processed_steady_).count();
+        if (elapsed_seconds > 0.0) {
+          counters.average_fps =
+            static_cast<double>(counters.processed_frames - 1U) / elapsed_seconds;
+        }
+      }
+    }
+
+    const TelemetryStatistics telemetry = telemetry_logger_->statistics();
+    const uint64_t total_dropped = counters.dds_dropped_frames + counters.overwritten_frames +
+      counters.stale_frames + counters.invalid_frames + counters.processing_failures;
+    RCLCPP_INFO(
+      get_logger(),
+      "Benchmark summary: processed=%llu received=%llu average_fps=%.3f total_dropped=%llu "
+      "(dds=%llu overwrite=%llu stale=%llu invalid=%llu failures=%llu)",
+      static_cast<unsigned long long>(counters.processed_frames),
+      static_cast<unsigned long long>(counters.received_frames), counters.average_fps,
+      static_cast<unsigned long long>(total_dropped),
+      static_cast<unsigned long long>(counters.dds_dropped_frames),
+      static_cast<unsigned long long>(counters.overwritten_frames),
+      static_cast<unsigned long long>(counters.stale_frames),
+      static_cast<unsigned long long>(counters.invalid_frames),
+      static_cast<unsigned long long>(counters.processing_failures));
+    RCLCPP_INFO(
+      get_logger(),
+      "Latency ms [mean/p95/p99]: transport %.3f/%.3f/%.3f; decode %.3f/%.3f/%.3f; "
+      "inference %.3f/%.3f/%.3f; end-to-end %.3f/%.3f/%.3f",
+      telemetry.transport_latency.mean_ms, telemetry.transport_latency.p95_ms,
+      telemetry.transport_latency.p99_ms, telemetry.decode_duration.mean_ms,
+      telemetry.decode_duration.p95_ms, telemetry.decode_duration.p99_ms,
+      telemetry.inference_duration.mean_ms, telemetry.inference_duration.p95_ms,
+      telemetry.inference_duration.p99_ms, telemetry.end_to_end_latency.mean_ms,
+      telemetry.end_to_end_latency.p95_ms, telemetry.end_to_end_latency.p99_ms);
+
+    telemetry_logger_->write_summary_json(counters);
+    if (!telemetry_logger_->healthy()) {
+      RCLCPP_WARN(
+        get_logger(),
+        "Telemetry output/summary was incomplete: persisted-record losses=%llu, "
+        "summary-sample losses=%llu.",
+        static_cast<unsigned long long>(telemetry.records_lost),
+        static_cast<unsigned long long>(telemetry.statistics_samples_lost));
+    }
+  }
+
+  std::string input_topic_;
+  std::string annotated_topic_;
+  std::string detections_topic_;
+  std::string diagnostics_topic_;
+  DetectorConfiguration detector_configuration_;
+  AcademicTelemetryLogger::Configuration telemetry_configuration_;
+  int annotated_jpeg_quality_{80};
+  double output_lifespan_ms_{250.0};
+  double latency_warning_ms_{150.0};
+  double stale_frame_drop_ms_{500.0};
+  double future_stamp_tolerance_ms_{50.0};
+  double no_frame_timeout_ms_{1000.0};
+  double expected_frame_rate_hz_{30.0};
+  int64_t max_compressed_input_bytes_{0};
+  bool prefer_gpu_decode_{true};
+  bool require_gpu_decode_{false};
+  int decode_warmup_width_{1280};
+  int decode_warmup_height_{720};
+  std::string decode_backend_name_{"opencv_imgcodecs_cpu"};
+
+  std::unique_ptr<OpenCvYoloDetector> detector_;
+#ifdef GPU_VISION_HAS_NVJPEG
+  std::unique_ptr<NvJpegDecoder> nvjpeg_decoder_;
+#endif
+  std::unique_ptr<AcademicTelemetryLogger> telemetry_logger_;
+  rclcpp::Subscription<sensor_msgs::msg::CompressedImage>::SharedPtr image_subscription_;
+  rclcpp::Publisher<sensor_msgs::msg::CompressedImage>::SharedPtr annotated_publisher_;
+  rclcpp::Publisher<distributed_vision_msgs::msg::Detection2DArray>::SharedPtr
+    detections_publisher_;
+  rclcpp::Publisher<diagnostic_msgs::msg::DiagnosticArray>::SharedPtr diagnostics_publisher_;
+  rclcpp::TimerBase::SharedPtr diagnostics_timer_;
+
+  std::atomic<bool> running_{false};
+  std::thread worker_thread_;
+  std::mutex pending_mutex_;
+  std::condition_variable pending_condition_;
+  std::optional<FrameEnvelope> pending_frame_;
+
+  std::atomic<uint64_t> received_frames_{0};
+  std::atomic<uint64_t> processed_frames_{0};
+  std::atomic<uint64_t> dds_dropped_frames_{0};
+  std::atomic<uint64_t> overwritten_frames_{0};
+  std::atomic<uint64_t> stale_frames_{0};
+  std::atomic<uint64_t> invalid_frames_{0};
+  std::atomic<uint64_t> inference_errors_{0};
+
+  std::mutex ingress_mutex_;
+  std::optional<std::chrono::steady_clock::time_point> last_arrival_steady_;
+  std::optional<std::array<uint8_t, RMW_GID_STORAGE_SIZE>> last_publisher_gid_;
+  std::optional<uint64_t> last_publication_sequence_;
+
+  std::mutex metrics_mutex_;
+  std::optional<std::chrono::steady_clock::time_point> last_received_steady_;
+  std::optional<std::chrono::steady_clock::time_point> last_processed_steady_;
+  std::optional<std::chrono::steady_clock::time_point> last_error_steady_;
+  std::optional<std::chrono::steady_clock::time_point> benchmark_first_processed_steady_;
+  std::optional<std::chrono::steady_clock::time_point> benchmark_last_processed_steady_;
+  double last_source_age_ms_{0.0};
+  double last_inference_ms_{0.0};
+  size_t last_detection_count_{0};
+};
+
+}  // namespace gpu_vision_inference
+
+int main(int argc, char * argv[])
+{
+  rclcpp::init(argc, argv);
+  try {
+    auto node = std::make_shared<gpu_vision_inference::GpuVisionInference>();
+    rclcpp::spin(node);
+  } catch (const std::exception & exception) {
+    RCLCPP_FATAL(rclcpp::get_logger("gpu_vision_inference"), "%s", exception.what());
+    rclcpp::shutdown();
+    return 1;
+  }
+  rclcpp::shutdown();
+  return 0;
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="540" viewBox="0 0 900 540">
+<rect width="100%" height="100%" fill="white"/>
+<text x="450.0" y="28" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">Local vs separated-process latency</text>
+<text x="450.0" y="48" text-anchor="middle" font-family="Arial" font-size="12" fill="#555">Category B — identical SHA-256 surrogate; not AI/DDS</text>
+<line x1="90" y1="455.00" x2="870" y2="455.00" stroke="#ddd"/>
+<text x="80" y="459.00" text-anchor="end" font-family="Arial" font-size="11">0.00</text>
+<line x1="90" y1="376.00" x2="870" y2="376.00" stroke="#ddd"/>
+<text x="80" y="380.00" text-anchor="end" font-family="Arial" font-size="11">1.06</text>
+<line x1="90" y1="297.00" x2="870" y2="297.00" stroke="#ddd"/>
+<text x="80" y="301.00" text-anchor="end" font-family="Arial" font-size="11">2.12</text>
+<line x1="90" y1="218.00" x2="870" y2="218.00" stroke="#ddd"/>
+<text x="80" y="222.00" text-anchor="end" font-family="Arial" font-size="11">3.18</text>
+<line x1="90" y1="139.00" x2="870" y2="139.00" stroke="#ddd"/>
+<text x="80" y="143.00" text-anchor="end" font-family="Arial" font-size="11">4.24</text>
+<line x1="90" y1="60.00" x2="870" y2="60.00" stroke="#ddd"/>
+<text x="80" y="64.00" text-anchor="end" font-family="Arial" font-size="11">5.29</text>
+<line x1="90" y1="60" x2="90" y2="455" stroke="#222"/>
+<line x1="90" y1="455" x2="870" y2="455" stroke="#222"/>
+<text transform="translate(20 257.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="13">Mean latency (ms)</text>
+<text x="480.0" y="522" text-anchor="middle" font-family="Arial" font-size="13">Scenario</text>
+<rect x="171.90" y="118.94" width="226.20" height="336.06" fill="#1769aa"/>
+<text x="285.00" y="111.94" text-anchor="middle" font-family="Arial" font-size="11">4.505</text>
+<text x="285.00" y="473" text-anchor="middle" font-family="Arial" font-size="10">In-process</text>
+<rect x="561.90" y="111.52" width="226.20" height="343.48" fill="#ef6c00"/>
+<text x="675.00" y="104.52" text-anchor="middle" font-family="Arial" font-size="11">4.604</text>
+<text x="675.00" y="473" text-anchor="middle" font-family="Arial" font-size="10">TCP loopback</text>
+</svg>

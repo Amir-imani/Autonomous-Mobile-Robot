@@ -1,0 +1,29 @@
+{
+  "duration_s_per_trial": 5.0,
+  "environment": {
+    "captured_utc": "2026-09-05T14:18:51Z",
+    "hostname": "[redacted host name]",
+    "logical_cpu_count": 16,
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.11 | packaged by Anaconda, Inc. | (main, Dec 10 2025, 21:21:58) [MSC v.1929 64 bit (AMD64)]",
+    "schema_version": "1.0",
+    "timer": "time.perf_counter_ns (monotonic high-resolution)"
+  },
+  "evidence_class": "B_host_cpu_stress_emulation",
+  "jitter_definition": "absolute actual inter-start interval minus 20 ms",
+  "lateness_definition": "max(0, actual callback start - absolute scheduled deadline)",
+  "limitations": [
+    "Windows scheduler/processes are not ROS 2 executor callbacks.",
+    "CPU workers are synthetic and do not represent AI/SLAM instruction mix.",
+    "Development laptop has different CPU topology from Raspberry Pi 5."
+  ],
+  "target_period_ms": 20.0,
+  "trials": 3,
+  "worker_counts": [
+    0,
+    1,
+    4,
+    16
+  ],
+  "workload": "independent 256 KiB SHA-256 loops; production kinematics callback"
+}

@@ -4,7 +4,7 @@ This directory contains the KiCad design sources, manufacturing outputs, and des
 
 ## Purpose
 
-The board is intended to protect the Raspberry Pi 5 supply rail against an overvoltage event around the 5.1 V threshold. The submitted schematic uses a 5.1 V Zener-triggered crowbar-style protection stage together with a 5 A input fuse and transient suppression.
+The board is intended to protect the Raspberry Pi 5 supply rail using a crowbar-style stage. The schematic specifies a Zener with a nominal 5.1 V value, a 5 A input fuse, and transient suppression. A board-level trip voltage was not independently measured.
 
 The editable KiCad source is the authoritative design record. The Gerber and drill files are a fabrication snapshot generated from that design.
 
@@ -44,7 +44,7 @@ raspberry_pi5_overvoltage_protection/
 
 ## Notes
 
-The schematic snapshot includes the 5.1 V Zener threshold element, a 5 A fuse, an SMBJ5.0A TVS device, and thyristor-based protection devices. Actual trip voltage and fault-clearing behavior depend on component tolerances, fuse characteristics, wiring resistance, and the upstream power source; these should be verified on the physical board before relying on the circuit as the sole protection mechanism.
+The schematic snapshot includes the nominal 5.1 V Zener element, a 5 A fuse, an SMBJ5.0A TVS device, and thyristor-based protection devices. Actual trip voltage and fault-clearing behavior depend on component tolerances, fuse characteristics, wiring resistance, and the upstream power source; these should be verified on the physical board before relying on the circuit as the sole protection mechanism.
 
 ## Thesis appendix
 
