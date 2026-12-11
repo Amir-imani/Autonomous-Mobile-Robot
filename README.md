@@ -4,6 +4,14 @@ Thesis project: **Design and Construction of a Mobile Robot with Intelligent Pat
 
 This repository contains the code, electronic design sources, and mechanical models for a differential-drive mobile robot. The software separates time-sensitive low-level control (RP2040), on-board ROS 2 integration (Raspberry Pi 5), and a CUDA-capable external-compute vision architecture.
 
+### Undergraduate Thesis
+
+**Amirali Imanipanah**  
+University of Isfahan  
+B.Sc. in Electrical Engineering — Electronics
+
+**[Download the final thesis PDF](https://github.com/Amir-imani/Autonomous-Mobile-Robot/releases/download/thesis-v1.0.1/Amirali-Imanipanah-BSc-Thesis.pdf)** · [Thesis release thesis-v1.0.1](https://github.com/Amir-imani/Autonomous-Mobile-Robot/releases/tag/thesis-v1.0.1)
+
 ## Start here
 
 - **[Software architecture and complete source guide](docs/SOFTWARE_GUIDE.md)** — subsystem flow, source-file descriptions, dependencies, how to navigate/run the code, and evidence limitations.
@@ -36,6 +44,6 @@ The source includes wheel control, a Pico–Pi bridge, wheel odometry, LiDAR agg
 
 ## Thesis source snapshots
 
-[thesis-v1.0.0](https://github.com/Amir-imani/Autonomous-Mobile-Robot/tree/b998a1307af72fd7e158818a2cbd54250ba0901f) is the historical public pin. The restoration candidate for thesis-v1.0.1 restores archived source and provides the matching Chapter 7 [historical evidence](results/README.md). Cite the reviewed commit SHA and its matching public tag once available.
+[thesis-v1.0.0](https://github.com/Amir-imani/Autonomous-Mobile-Robot/tree/b998a1307af72fd7e158818a2cbd54250ba0901f) is the historical public pin. [thesis-v1.0.1](https://github.com/Amir-imani/Autonomous-Mobile-Robot/releases/tag/thesis-v1.0.1) restores archived source and provides the matching Chapter 7 [historical evidence](results/README.md). Cite the [reviewed commit](https://github.com/Amir-imani/Autonomous-Mobile-Robot/commit/d2a0c210cdccccf4657eda384b2043d8f711c67d) and its matching public tag.
 
 The ROS package metadata retains author attribution and uses an email placeholder. Maintenance questions can go to the project's [GitHub issues](https://github.com/Amir-imani/Autonomous-Mobile-Robot/issues).
